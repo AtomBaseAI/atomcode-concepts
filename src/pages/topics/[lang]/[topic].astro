@@ -1,0 +1,219 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import Header from '../../../components/ui/Header.astro';
+import Footer from '../../../components/ui/Footer.astro';
+import { courses } from '../../../lib/courses';
+import Stepper from '../../../components/widgets/Stepper';
+import FlowChart from '../../../components/widgets/FlowChart';
+import Pipeline from '../../../components/widgets/Pipeline';
+import Predict from '../../../components/widgets/Predict';
+import MatchPairs from '../../../components/widgets/MatchPairs';
+import Memory3D from '../../../components/widgets/Memory3D';
+import SqlDemo from '../../../components/widgets/SqlDemo';
+
+export async function getStaticPaths() {
+  return courses.flatMap((c) =>
+    c.topics.map((t) => ({ params: { lang: c.slug, topic: t.slug }, props: { course: c, topic: t } }))
+  );
+}
+
+const { course, topic } = Astro.props;
+const B = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const idx = course.topics.findIndex((t) => t.slug === topic.slug);
+const prev = idx > 0 ? course.topics[idx - 1] : undefined;
+const next = idx < course.topics.length - 1 ? course.topics[idx + 1] : undefined;
+
+const KIND_KICKER: Record<string, string> = {
+  intro: 'The big picture',
+  pipeline: 'How it works',
+  flow: 'Visualize',
+  stepper: 'Watch it run',
+  memory3d: 'In 3D',
+  sql: 'Live query',
+  predict: 'Challenge',
+  match: 'Practice',
+  callout: 'Recap',
+};
+
+const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+const hashOf = (i: number) => `section-${i + 1}-${slugify(topic.sections[i].title)}`;
+---
+
+<Layout title={`${topic.title} — ${course.name} — Atom Concepts`} description={topic.description}>
+  <Header />
+  <main id="main">
+    <section class="page-pad lesson-hero">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href={`${B}/`}>Home</a>
+        <span class="sep" aria-hidden="true">/</span>
+        <a href={`${B}/topics/${course.slug}/`}>{course.name}</a>
+        <span class="sep" aria-hidden="true">/</span>
+        <span aria-current="page">{topic.title}</span>
+      </nav>
+
+      <div style="display:flex; align-items:center; gap:22px; flex-wrap:wrap; margin-top:22px;">
+        <span class="course-icon" style="width:60px;height:60px;font-family:var(--mono);font-weight:800;font-size:1.1rem;" aria-hidden="true">{idx + 1}</span>
+        <div style="flex:1; min-width:260px;">
+          <h1 style="font-size: 1.85rem; font-weight: 850; letter-spacing: -0.02em;">{topic.title}</h1>
+          <p style="margin: 6px 0 0; color: var(--ink-soft);">{topic.description}</p>
+        </div>
+      </div>
+      <div class="divider" style="margin-top: 22px;"></div>
+    </section>
+
+    <section class="page-pad lesson-section" aria-label="Interactive lesson">
+      <div class="nm tabs" data-tabs>
+        <div class="tab-bar" role="tablist" aria-label="Lesson sections" aria-orientation="horizontal">
+          {topic.sections.map((s, i) => (
+            <button
+              type="button"
+              role="tab"
+              id={`tab-${i}`}
+              class:list={['tab', { 'is-active': i === 0 }]}
+              aria-selected={i === 0 ? 'true' : 'false'}
+              aria-controls={`panel-${i}`}
+              tabindex={i === 0 ? 0 : -1}
+              data-hash={hashOf(i)}
+              title={s.title}
+            >{s.title}</button>
+          ))}
+        </div>
+
+        {topic.sections.map((s, i) => (
+          <div
+            role="tabpanel"
+            id={`panel-${i}`}
+            aria-labelledby={`tab-${i}`}
+            class:list={['tab-panel', { 'is-active': i === 0 }]}
+            hidden={i !== 0}
+          >
+            <div class="widget-head">
+              <span class="kicker">{KIND_KICKER[s.kind] ?? 'Explore'}</span>
+              <h2>{s.title}</h2>
+            </div>
+            {'caption' in s && s.caption && <p class="section-caption">{s.caption}</p>}
+
+            <div class="widget-body">
+              {s.kind === 'intro' && (
+                <div>
+                  {s.lead && <p style="color: var(--ink-soft); margin: 0 0 20px;">{s.lead}</p>}
+                  <div class="points-grid">
+                    {s.points.map((p, j) => (
+                      <div class="nm point-card">
+                        <span class="point-num" aria-hidden="true">{j + 1}</span>
+                        <h3>{p.heading}</h3>
+                        <p>{p.text}</p>
+                      </div>
+                    ))}
+                  </div>
+                  {s.timeline && (
+                    <div class="timeline" style="margin-top: 26px;">
+                      {s.timeline.map((t) => (
+                        <div class="timeline-item">
+                          <span class="timeline-tag">{t.tag}</span>
+                          <h4>{t.title}</h4>
+                          <p>{t.text}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {s.kind === 'pipeline' && <Pipeline client:visible section={s} />}
+
+              {s.kind === 'flow' && <FlowChart client:visible section={s} />}
+
+              {s.kind === 'stepper' && <Stepper client:load programs={s.programs} lang={course.slug} />}
+
+              {s.kind === 'memory3d' && <Memory3D client:visible section={s} />}
+
+              {s.kind === 'sql' && <SqlDemo client:visible section={s} />}
+
+              {s.kind === 'predict' && <Predict client:visible section={s} lang={course.slug} />}
+
+              {s.kind === 'match' && <MatchPairs client:visible section={s} />}
+
+              {s.kind === 'callout' && (
+                <div class="callout">
+                  <strong>{s.title}</strong>
+                  <ul>
+                    {s.items.map((it) => <li>{it}</li>)}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <nav class="page-pad lesson-nav" aria-label="Topic navigation">
+      {prev ? (
+        <a class="nm" href={`${B}/topics/${course.slug}/${prev.slug}/`}>
+          <span class="dir">← Previous</span>
+          <span class="ttl">{prev.title}</span>
+        </a>
+      ) : (
+        <span />
+      )}
+      {next ? (
+        <a class="nm next" href={`${B}/topics/${course.slug}/${next.slug}/`}>
+          <span class="dir">Next →</span>
+          <span class="ttl">{next.title}</span>
+        </a>
+      ) : (
+        <span />
+      )}
+    </nav>
+  </main>
+  <Footer />
+</Layout>
+
+<script>
+  /* Section tabs — click, arrow keys and deep-link via #section-N-slug */
+  function activate(tabs: HTMLElement, index: number, updateHash: boolean) {
+    const buttons = Array.from(tabs.querySelectorAll<HTMLButtonElement>(':scope > .tab-bar > [role="tab"]'));
+    const panels = Array.from(tabs.querySelectorAll<HTMLElement>(':scope > [role="tabpanel"]'));
+    const clamped = Math.max(0, Math.min(index, buttons.length - 1));
+    buttons.forEach((b, i) => {
+      const active = i === clamped;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-selected', active ? 'true' : 'false');
+      b.tabIndex = active ? 0 : -1;
+    });
+    panels.forEach((p, i) => {
+      const active = i === clamped;
+      p.classList.toggle('is-active', active);
+      p.toggleAttribute('hidden', !active);
+    });
+    if (updateHash) {
+      const hash = buttons[clamped]?.dataset.hash;
+      if (hash) history.replaceState(null, '', `#${hash}`);
+    }
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((tabs) => {
+    const buttons = Array.from(tabs.querySelectorAll<HTMLButtonElement>(':scope > .tab-bar > [role="tab"]'));
+
+    const initial = buttons.findIndex((b) => b.dataset.hash && `#${b.dataset.hash}` === location.hash);
+    if (initial > 0) activate(tabs, initial, false);
+
+    buttons.forEach((btn, i) => {
+      btn.addEventListener('click', () => activate(tabs, i, true));
+      btn.addEventListener('keydown', (e) => {
+        let next = -1;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (i + 1) % buttons.length;
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (i - 1 + buttons.length) % buttons.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = buttons.length - 1;
+        if (next >= 0) {
+          e.preventDefault();
+          activate(tabs, next, true);
+          (buttons[next] as HTMLButtonElement).focus();
+        }
+      });
+    });
+  });
+</script>

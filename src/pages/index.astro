@@ -1,0 +1,32 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/ui/Header.astro';
+import Footer from '../components/ui/Footer.astro';
+import { courses, LANG_GLYPH } from '../lib/courses';
+
+const B = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<Layout title="Atom Concepts — learn programming visually">
+  <Header />
+  <main id="main">
+    <section class="page-pad" aria-label="Courses">
+      <h1 class="sr-only">Atom Concepts courses</h1>
+      <div class="card-grid">
+        {courses.map((c, i) => (
+          <a class="nm course-card" href={`${B}/topics/${c.slug}/`} aria-label={`Open course ${c.name}`}>
+            <span class="course-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <span class="course-icon" style="font-family: var(--mono); font-weight: 800; font-size: 1.05rem;">{LANG_GLYPH[c.slug]}</span>
+            <h2>{c.name}</h2>
+            <p>{c.tagline}</p>
+            <div class="course-foot">
+              <span class="nm-chip">Total topics: {c.topics.length}</span>
+              <span style="color: var(--accent-ink); font-weight: 700; font-size: 0.9rem;">Explore →</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Layout>

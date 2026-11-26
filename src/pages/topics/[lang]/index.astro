@@ -1,0 +1,51 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import Header from '../../../components/ui/Header.astro';
+import Footer from '../../../components/ui/Footer.astro';
+import { courses, LANG_GLYPH } from '../../../lib/courses';
+
+export async function getStaticPaths() {
+  return courses.map((c) => ({ params: { lang: c.slug }, props: { course: c } }));
+}
+
+const { course } = Astro.props;
+const B = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<Layout title={`${course.name} — Atom Concepts`} description={course.tagline}>
+  <Header />
+  <main id="main">
+    <section class="page-pad">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href={`${B}/`}>Home</a>
+        <span class="sep" aria-hidden="true">/</span>
+        <span aria-current="page">{course.name}</span>
+      </nav>
+
+      <div class="nm" style="padding: 28px 30px; margin-top: 20px; display: flex; gap: 22px; align-items: center; flex-wrap: wrap;">
+        <span class="course-icon" style="width:64px;height:64px;font-family:var(--mono);font-weight:800;font-size:1.25rem;" aria-hidden="true">{LANG_GLYPH[course.slug]}</span>
+        <div style="flex: 1; min-width: 240px;">
+          <h1 style="font-size: 1.7rem; font-weight: 850;">{course.name}</h1>
+          <p style="margin: 6px 0 0; color: var(--ink-soft);">{course.tagline}</p>
+        </div>
+      </div>
+
+      <div class="topic-grid" style="margin-top: 26px;">
+        {course.topics.map((t, i) => (
+          <a class="nm topic-square" href={`${B}/topics/${course.slug}/${t.slug}/`} aria-label={`Open topic ${t.title}`}>
+            <span class="topic-idx" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h2>{t.title}</h2>
+            <p>{t.description}</p>
+            <span class="topic-go" aria-hidden="true">Start →</span>
+          </a>
+        ))}
+        {course.topics.length === 0 && (
+          <div class="nm" style="padding: 30px; text-align: center; color: var(--ink-soft);">
+            Topics for this course are being crafted. Check back soon.
+          </div>
+        )}
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Layout>
