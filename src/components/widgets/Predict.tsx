@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { Check, X } from 'lucide-react';
 import type { PredictSection } from '../../lib/types';
 import CodeView from './CodeView';
 
@@ -78,7 +79,9 @@ export default function Predict({ section, lang }: Props) {
                   {checked.length === 0 && <span className="console-line is-empty">nothing</span>}
                   {checked.map((l, i) => (
                     <div key={i} className={`predict-line ${l.ok ? 'is-ok' : 'is-bad'}`}>
-                      <span aria-hidden="true">{l.ok ? '\u2713' : '\u2717'}</span>
+                      <span aria-hidden="true" style={{ display: 'inline-flex' }}>
+                        {l.ok ? <Check size={14} strokeWidth={3} /> : <X size={14} strokeWidth={3} />}
+                      </span>
                       <span style={{ fontFamily: 'var(--mono)' }}>{l.text}</span>
                     </div>
                   ))}

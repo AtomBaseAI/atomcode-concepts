@@ -1,4 +1,5 @@
 import { useMemo, useEffect, useRef } from 'react';
+import { FileCode } from 'lucide-react';
 import { highlight } from '../../lib/highlight';
 
 interface Props {
@@ -28,7 +29,10 @@ export default function CodeView({ code, lang, activeLine = null, filename, maxH
             <i />
             <i />
           </span>
-          <span>{filename}</span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <FileCode size={13} strokeWidth={2.2} aria-hidden={true} />
+            {filename}
+          </span>
         </div>
       )}
       <div className="code-scroll" style={{ maxHeight }}>
@@ -53,3 +57,5 @@ export default function CodeView({ code, lang, activeLine = null, filename, maxH
     </div>
   );
 }
+
+/* force re-transform: hydration cache bust */

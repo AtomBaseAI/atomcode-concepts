@@ -3,7 +3,7 @@
    Every lesson ("topic") is an ordered list of interactive sections.
    ========================================================================== */
 
-export type Lang = 'c' | 'cpp' | 'python' | 'java' | 'ruby' | 'sql';
+export type Lang = 'c' | 'cpp' | 'python' | 'java' | 'ruby' | 'sql' | 'dsa-cpp' | 'dsa-java' | 'dsa-python';
 
 /* ---------- A whole topic (lesson page) ---------- */
 export interface Topic {
@@ -23,7 +23,8 @@ export type Section =
   | SqlSection
   | PredictSection
   | MatchSection
-  | CalloutSection;
+  | CalloutSection
+  | AlgoVizSection;
 
 /* 1. Minimal theory: lead + numbered point cards + optional timeline */
 export interface IntroSection {
@@ -151,11 +152,63 @@ export interface CalloutSection {
   items: string[];
 }
 
+/* 10. AlgoViz — animated, step-driven algorithm/data-structure visualizer.
+   Each step is a declarative snapshot; omitted fields inherit the previous step. */
+export type VizState = 'idle' | 'active' | 'compare' | 'done' | 'dim';
+export interface VizCell {
+  value: string;
+  state?: VizState;
+  sub?: string; // tiny caption under the cell value, e.g. an index or node id
+}
+export interface VizPointer {
+  index: number; // cell index this arrow sits under
+  label: string; // arrow text, e.g. "low", "mid", "curr"
+  tone?: 'accent' | 'good' | 'bad';
+}
+export interface VizNode {
+  id: string;
+  label: string;
+  sub?: string;
+  x: number; // percent of stage width, 0..100
+  y: number; // percent of stage height, 0..100
+  state?: VizState;
+}
+export interface VizEdge {
+  from: string; // node id
+  to: string; // node id
+  label?: string; // e.g. edge weight
+  state?: 'idle' | 'active' | 'done' | 'dim';
+}
+export interface AlgoVizStep {
+  note: string; // caption shown in the player for this step
+  cells?: VizCell[]; // array / bars / list / queue body (ordered)
+  stack?: string[]; // stack preset: bottom → top
+  pointers?: VizPointer[]; // arrows under array/queue/list cells
+  nodes?: VizNode[]; // tree / graph layout
+  edges?: VizEdge[]; // tree / graph connections
+  rows?: VizCell[][]; // grid preset: DP table rows
+  rowHeaders?: string[]; // grid preset: labels for rows
+  colHeaders?: string[]; // grid preset: labels for columns
+  output?: string[]; // cumulative output lines shown beside the viz
+}
+export type AlgoVizPreset = 'array' | 'bars' | 'list' | 'stack' | 'queue' | 'tree' | 'graph' | 'grid';
+export interface AlgoVizSection {
+  kind: 'algoviz';
+  title: string;
+  caption?: string;
+  preset: AlgoVizPreset;
+  initial: AlgoVizStep; // starting state (its `note` is used as the first caption)
+  steps: AlgoVizStep[]; // playback continues from `initial`
+  rowHeaders?: string[]; // grid preset convenience: headers declared once at section level
+  colHeaders?: string[]; // (per-step header overrides still win)
+}
+
 /* ---------- Course registry ---------- */
 export interface Course {
   slug: Lang;
   name: string;
   tagline: string;
+  /** glyph shown in neumorphic icon tiles — DSA courses reuse their host language glyph */
   icon: 'c' | 'cpp' | 'python' | 'java' | 'ruby' | 'sql';
   topics: Topic[];
 }

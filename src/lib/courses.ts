@@ -5,6 +5,9 @@ import { topics as pythonTopics } from '../content/python';
 import { topics as javaTopics } from '../content/java';
 import { topics as rubyTopics } from '../content/ruby';
 import { topics as sqlTopics } from '../content/sql';
+import { topics as dsaCppTopics } from '../content/dsa-cpp';
+import { topics as dsaJavaTopics } from '../content/dsa-java';
+import { topics as dsaPythonTopics } from '../content/dsa-python';
 
 export const courses: Course[] = [
   {
@@ -48,6 +51,27 @@ export const courses: Course[] = [
     tagline: 'Talk to data — query, filter and join like a professional.',
     icon: 'sql',
     topics: sqlTopics,
+  },
+  {
+    slug: 'dsa-cpp',
+    name: 'DSA using C++',
+    tagline: 'Sorting, searching and graphs — watch every algorithm move.',
+    icon: 'cpp',
+    topics: dsaCppTopics,
+  },
+  {
+    slug: 'dsa-java',
+    name: 'DSA using Java',
+    tagline: 'From Big-O to DP — see each structure and algorithm come alive.',
+    icon: 'java',
+    topics: dsaJavaTopics,
+  },
+  {
+    slug: 'dsa-python',
+    name: 'DSA using Python',
+    tagline: 'Lists, trees and pathfinding — animated, step by step.',
+    icon: 'python',
+    topics: dsaPythonTopics,
   },
 ];
 

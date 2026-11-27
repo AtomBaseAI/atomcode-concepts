@@ -61,19 +61,32 @@ export default function FlowChart({ section }: Props) {
     });
   }, [section.edges, nodes, geoms]).filter((e): e is NonNullable<typeof e> => !!e);
 
-  /* anime.js: staggered node entrance */
+  /* anime.js: staggered node entrance — with force-reveal safety nets */
   useEffect(() => {
     const svg = svgRef.current;
     if (!svg) return;
     const groups = Array.from(svg.querySelectorAll('g.flow-node')) as unknown as SVGGElement[];
     if (!groups.length) return;
-    animate(groups, {
-      opacity: [0, 1],
-      translateY: [-14, 0],
-      delay: stagger(110),
-      duration: 520,
-      ease: 'out(3)',
-    });
+    const reveal = () => {
+      groups.forEach((g) => {
+        g.style.opacity = '1';
+        g.style.transform = 'none';
+      });
+    };
+    try {
+      animate(groups, {
+        opacity: [0, 1],
+        translateY: [-14, 0],
+        delay: stagger(110),
+        duration: 520,
+        ease: 'out(3)',
+      });
+    } catch {
+      reveal();
+    }
+    /* safety net: if the animation library silently fails, reveal anyway */
+    const safety = window.setTimeout(reveal, 1200);
+    return () => window.clearTimeout(safety);
   }, [section]);
 
   return (

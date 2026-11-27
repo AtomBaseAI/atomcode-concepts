@@ -1,7 +1,5 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
-import Header from '../../../components/ui/Header.astro';
-import Footer from '../../../components/ui/Footer.astro';
 import { courses } from '../../../lib/courses';
 import Stepper from '../../../components/widgets/Stepper';
 import FlowChart from '../../../components/widgets/FlowChart';
@@ -10,15 +8,30 @@ import Predict from '../../../components/widgets/Predict';
 import MatchPairs from '../../../components/widgets/MatchPairs';
 import Memory3D from '../../../components/widgets/Memory3D';
 import SqlDemo from '../../../components/widgets/SqlDemo';
+import Takeaways from '../../../components/widgets/Takeaways';
+import IntroVisual from '../../../components/widgets/IntroVisual';
+import AlgoViz from '../../../components/widgets/AlgoViz';
+import { House, ArrowLeft, ArrowRight, Database, Lightbulb, Workflow, Route, CirclePlay, Boxes, Brain, Puzzle, GraduationCap, Activity } from '@lucide/astro';
 
 export async function getStaticPaths() {
   return courses.flatMap((c) =>
-    c.topics.map((t) => ({ params: { lang: c.slug, topic: t.slug }, props: { course: c, topic: t } }))
+    c.topics.flatMap((t) => [
+      { params: { lang: c.slug, topic: t.slug }, props: { course: c, topic: t, hideNav: false } },
+      { params: { lang: c.slug, topic: `${t.slug}/hidenav` }, props: { course: c, topic: t, hideNav: true } },
+    ])
   );
 }
 
-const { course, topic } = Astro.props;
+const { course, topic, hideNav } = Astro.props;
 const B = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+/* DSA courses reuse their host language for code highlighting */
+const CODE_LANG: Record<string, string> = {
+  'dsa-cpp': 'cpp',
+  'dsa-java': 'java',
+  'dsa-python': 'python',
+};
+const codeLang = CODE_LANG[course.slug] ?? course.slug;
 
 const idx = course.topics.findIndex((t) => t.slug === topic.slug);
 const prev = idx > 0 ? course.topics[idx - 1] : undefined;
@@ -34,6 +47,21 @@ const KIND_KICKER: Record<string, string> = {
   predict: 'Challenge',
   match: 'Practice',
   callout: 'Recap',
+  algoviz: 'Algorithm in motion',
+};
+
+/* decorative lucide icon shown before each kicker label (keys mirror KIND_KICKER) */
+const KIND_ICON: Record<string, any> = {
+  intro: Lightbulb,
+  pipeline: Workflow,
+  flow: Route,
+  stepper: CirclePlay,
+  memory3d: Boxes,
+  sql: Database,
+  predict: Brain,
+  match: Puzzle,
+  callout: GraduationCap,
+  algoviz: Activity,
 };
 
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
@@ -41,25 +69,31 @@ const hashOf = (i: number) => `section-${i + 1}-${slugify(topic.sections[i].titl
 ---
 
 <Layout title={`${topic.title} — ${course.name} — Atom Concepts`} description={topic.description}>
-  <Header />
-  <main id="main">
+  <main id="main" class={hideNav ? 'is-hidenav' : undefined}>
     <section class="page-pad lesson-hero">
-      <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href={`${B}/`}>Home</a>
-        <span class="sep" aria-hidden="true">/</span>
-        <a href={`${B}/topics/${course.slug}/`}>{course.name}</a>
-        <span class="sep" aria-hidden="true">/</span>
-        <span aria-current="page">{topic.title}</span>
-      </nav>
+      {!hideNav && (
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href={`${B}/`}><House size={14} stroke-width={2.2} aria-hidden="true" /> Home</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href={`${B}/topics/${course.slug}/`}>{course.name}</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">{topic.title}</span>
+        </nav>
+      )}
 
-      <div style="display:flex; align-items:center; gap:22px; flex-wrap:wrap; margin-top:22px;">
-        <span class="course-icon" style="width:60px;height:60px;font-family:var(--mono);font-weight:800;font-size:1.1rem;" aria-hidden="true">{idx + 1}</span>
+      <div style="display:flex; align-items:center; gap:22px; flex-wrap:wrap; margin-top:14px;">
+        <span class="course-icon" style="width:60px;height:60px;" aria-hidden="true">
+          {course.icon === 'sql' ? <Database size={30} stroke-width={1.8} /> : <img src={`${B}/ref-assets/Lang/${course.icon}.svg`} alt="" width="34" height="34" loading="lazy" />}
+        </span>
         <div style="flex:1; min-width:260px;">
-          <h1 style="font-size: 1.85rem; font-weight: 850; letter-spacing: -0.02em;">{topic.title}</h1>
+          <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+            <h1 style="font-size: 1.85rem; font-weight: 850; letter-spacing: -0.02em; margin: 0;">{topic.title}</h1>
+            <span class="nm-chip">Lesson {idx + 1} of {course.topics.length}</span>
+          </div>
           <p style="margin: 6px 0 0; color: var(--ink-soft);">{topic.description}</p>
         </div>
       </div>
-      <div class="divider" style="margin-top: 22px;"></div>
+      <div class="divider" style="margin-top: 8px;"></div>
     </section>
 
     <section class="page-pad lesson-section" aria-label="Interactive lesson">
@@ -80,7 +114,9 @@ const hashOf = (i: number) => `section-${i + 1}-${slugify(topic.sections[i].titl
           ))}
         </div>
 
-        {topic.sections.map((s, i) => (
+        {topic.sections.map((s, i) => {
+          const KindIcon = KIND_ICON[s.kind];
+          return (
           <div
             role="tabpanel"
             id={`panel-${i}`}
@@ -89,7 +125,10 @@ const hashOf = (i: number) => `section-${i + 1}-${slugify(topic.sections[i].titl
             hidden={i !== 0}
           >
             <div class="widget-head">
-              <span class="kicker">{KIND_KICKER[s.kind] ?? 'Explore'}</span>
+              <span class="kicker">
+                {KindIcon && <KindIcon size={13} stroke-width={2.2} aria-hidden="true" />}
+                {KIND_KICKER[s.kind] ?? 'Explore'}
+              </span>
               <h2>{s.title}</h2>
             </div>
             {'caption' in s && s.caption && <p class="section-caption">{s.caption}</p>}
@@ -107,6 +146,7 @@ const hashOf = (i: number) => `section-${i + 1}-${slugify(topic.sections[i].titl
                       </div>
                     ))}
                   </div>
+                  <IntroVisual client:visible title={s.title} points={s.points} />
                   {s.timeline && (
                     <div class="timeline" style="margin-top: 26px;">
                       {s.timeline.map((t) => (
@@ -125,50 +165,47 @@ const hashOf = (i: number) => `section-${i + 1}-${slugify(topic.sections[i].titl
 
               {s.kind === 'flow' && <FlowChart client:visible section={s} />}
 
-              {s.kind === 'stepper' && <Stepper client:load programs={s.programs} lang={course.slug} />}
+              {s.kind === 'stepper' && <Stepper client:load programs={s.programs} lang={codeLang} />}
 
               {s.kind === 'memory3d' && <Memory3D client:visible section={s} />}
 
               {s.kind === 'sql' && <SqlDemo client:visible section={s} />}
 
-              {s.kind === 'predict' && <Predict client:visible section={s} lang={course.slug} />}
+              {s.kind === 'algoviz' && <AlgoViz client:visible section={s} />}
+
+              {s.kind === 'predict' && <Predict client:visible section={s} lang={codeLang} />}
 
               {s.kind === 'match' && <MatchPairs client:visible section={s} />}
 
-              {s.kind === 'callout' && (
-                <div class="callout">
-                  <strong>{s.title}</strong>
-                  <ul>
-                    {s.items.map((it) => <li>{it}</li>)}
-                  </ul>
-                </div>
-              )}
+              {s.kind === 'callout' && <Takeaways client:visible title={s.title} items={s.items} />}
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
     </section>
 
-    <nav class="page-pad lesson-nav" aria-label="Topic navigation">
-      {prev ? (
-        <a class="nm" href={`${B}/topics/${course.slug}/${prev.slug}/`}>
-          <span class="dir">← Previous</span>
-          <span class="ttl">{prev.title}</span>
-        </a>
-      ) : (
-        <span />
-      )}
-      {next ? (
-        <a class="nm next" href={`${B}/topics/${course.slug}/${next.slug}/`}>
-          <span class="dir">Next →</span>
-          <span class="ttl">{next.title}</span>
-        </a>
-      ) : (
-        <span />
-      )}
-    </nav>
+    {!hideNav && (
+      <nav class="page-pad lesson-nav" aria-label="Topic navigation">
+        {prev ? (
+          <a class="nm" href={`${B}/topics/${course.slug}/${prev.slug}/`}>
+            <span class="dir"><ArrowLeft size={15} stroke-width={2.2} aria-hidden="true" /> Previous</span>
+            <span class="ttl">{prev.title}</span>
+          </a>
+        ) : (
+          <span />
+        )}
+        {next ? (
+          <a class="nm next" href={`${B}/topics/${course.slug}/${next.slug}/`}>
+            <span class="dir">Next <ArrowRight size={15} stroke-width={2.2} aria-hidden="true" /></span>
+            <span class="ttl">{next.title}</span>
+          </a>
+        ) : (
+          <span />
+        )}
+      </nav>
+    )}
   </main>
-  <Footer />
 </Layout>
 
 <script>

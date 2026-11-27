@@ -1,18 +1,16 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Header from '../components/ui/Header.astro';
-import Footer from '../components/ui/Footer.astro';
+import { Compass } from '@lucide/astro';
 const B = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <Layout title="Page not found — Atom Concepts">
-  <Header />
   <main id="main" class="container" style="flex: 1; display: grid; place-items: center; text-align: center;">
     <div class="nm" style="padding: 46px; max-width: 460px;">
-      <h1 style="font-size: 3rem; font-weight: 850; color: var(--accent-ink);">404</h1>
+      <div style="display: flex; justify-content: center; margin-bottom: 12px; color: var(--accent-ink);" aria-hidden="true"><Compass size={40} stroke-width={1.8} /></div>
+      <h1 style="font-size: 3rem; font-weight: 850; color: var(--accent-ink); margin: 0;">404</h1>
       <p style="color: var(--ink-soft); margin: 10px 0 24px;">That topic drifted out of orbit. Let's get you back.</p>
       <a class="nm-btn nm-btn-primary" href={`${B}/`}>Back to all courses</a>
     </div>
   </main>
-  <Footer />
 </Layout>

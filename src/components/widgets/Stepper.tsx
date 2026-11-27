@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { Pause, Play, RotateCcw, SkipBack, SkipForward } from 'lucide-react';
 import type { ExecStep, Program } from '../../lib/types';
 import CodeView from './CodeView';
 
@@ -171,24 +172,24 @@ export default function Stepper({ programs, lang }: Props) {
         {/* controls */}
         <div className="toolbar" role="group" aria-label="Playback controls">
           <button className="nm-btn" onClick={() => { setIdx(0); setPlaying(false); }} aria-label="Reset to first step">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>
+            <RotateCcw size={15} strokeWidth={2.2} aria-hidden={true} />
             Reset
           </button>
           <button className="nm-btn" onClick={() => { setPlaying(false); setIdx((v) => Math.max(0, v - 1)); }} disabled={idx === 0} aria-label="Previous step">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 20 9 12l10-8v16Z" /><path d="M5 19V5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
+            <SkipBack size={15} strokeWidth={2.2} aria-hidden={true} />
             Prev
           </button>
           <button className="nm-btn nm-btn-primary" onClick={() => { if (atEnd) setIdx(0); setPlaying((p) => !p); }} aria-label={playing ? 'Pause execution' : 'Play execution'}>
             {playing ? (
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1" /><rect x="14" y="4" width="4" height="16" rx="1" /></svg>
+              <Pause size={15} strokeWidth={2.2} aria-hidden={true} />
             ) : (
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7L8 5Z" /></svg>
+              <Play size={15} strokeWidth={2.2} aria-hidden={true} />
             )}
             {playing ? 'Pause' : 'Play'}
           </button>
           <button className="nm-btn" onClick={() => { setPlaying(false); setIdx((v) => Math.min(total - 1, v + 1)); }} disabled={atEnd} aria-label="Next step">
             Next
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 4l10 8-10 8V4Z" /><path d="M19 5v14" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
+            <SkipForward size={15} strokeWidth={2.2} aria-hidden={true} />
           </button>
           <span className="step-counter" aria-live="polite">Step {idx + 1}/{total}</span>
           <div style={{ display: 'inline-flex', gap: 6, marginLeft: 'auto' }} role="group" aria-label="Playback speed">

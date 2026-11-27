@@ -1,8 +1,7 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
-import Header from '../../../components/ui/Header.astro';
-import Footer from '../../../components/ui/Footer.astro';
-import { courses, LANG_GLYPH } from '../../../lib/courses';
+import { courses } from '../../../lib/courses';
+import { House, Database, ArrowRight } from '@lucide/astro';
 
 export async function getStaticPaths() {
   return courses.map((c) => ({ params: { lang: c.slug }, props: { course: c } }));
@@ -13,17 +12,18 @@ const B = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <Layout title={`${course.name} — Atom Concepts`} description={course.tagline}>
-  <Header />
   <main id="main">
     <section class="page-pad">
       <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href={`${B}/`}>Home</a>
+        <a href={`${B}/`}><House size={14} stroke-width={2.2} aria-hidden="true" /> Home</a>
         <span class="sep" aria-hidden="true">/</span>
         <span aria-current="page">{course.name}</span>
       </nav>
 
       <div class="nm" style="padding: 28px 30px; margin-top: 20px; display: flex; gap: 22px; align-items: center; flex-wrap: wrap;">
-        <span class="course-icon" style="width:64px;height:64px;font-family:var(--mono);font-weight:800;font-size:1.25rem;" aria-hidden="true">{LANG_GLYPH[course.slug]}</span>
+        <span class="course-icon" style="width:64px;height:64px;" aria-hidden="true">
+          {course.icon === 'sql' ? <Database size={36} stroke-width={1.8} /> : <img src={`${B}/ref-assets/Lang/${course.icon}.svg`} alt="" width="40" height="40" loading="lazy" />}
+        </span>
         <div style="flex: 1; min-width: 240px;">
           <h1 style="font-size: 1.7rem; font-weight: 850;">{course.name}</h1>
           <p style="margin: 6px 0 0; color: var(--ink-soft);">{course.tagline}</p>
@@ -36,7 +36,7 @@ const B = import.meta.env.BASE_URL.replace(/\/$/, '');
             <span class="topic-idx" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
             <h2>{t.title}</h2>
             <p>{t.description}</p>
-            <span class="topic-go" aria-hidden="true">Start →</span>
+            <span class="topic-go" aria-hidden="true">Start <ArrowRight size={15} stroke-width={2.2} /></span>
           </a>
         ))}
         {course.topics.length === 0 && (
@@ -47,5 +47,4 @@ const B = import.meta.env.BASE_URL.replace(/\/$/, '');
       </div>
     </section>
   </main>
-  <Footer />
 </Layout>

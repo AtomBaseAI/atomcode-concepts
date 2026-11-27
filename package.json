@@ -5,16 +5,19 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "dev": "astro dev --host 0.0.0.0 --port 3050",
+    "dev": "astro dev --host 0.0.0.0 --port 3000",
     "build": "astro build",
-    "preview": "astro preview --host 0.0.0.0 --port 3050",
-    "check": "astro check"
+    "preview": "astro preview --host 0.0.0.0 --port 3000",
+    "check": "astro check",
+    "lint": "astro check"
   },
   "dependencies": {
     "@astrojs/react": "^4.2.0",
+    "@lucide/astro": "^1.81.0",
     "animejs": "^4.0.2",
     "astro": "^5.7.0",
     "framer-motion": "^12.6.0",
+    "lucide-react": "^1.81.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "three": "^0.175.0"

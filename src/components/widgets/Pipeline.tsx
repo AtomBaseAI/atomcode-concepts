@@ -17,16 +17,26 @@ export default function Pipeline({ section }: Props) {
 
   const stages = section.stages;
 
-  /* anime.js staggered entrance */
+  /* anime.js staggered entrance — with force-reveal safety nets */
   useEffect(() => {
     const row = rowRef.current;
     if (!row) return;
     const items = Array.from(row.querySelectorAll('.pipe-stage')) as unknown as HTMLElement[];
     if (!items.length) return;
-    animate(items, { opacity: [0, 1], translateY: [18, 0], delay: stagger(90), duration: 500, ease: 'out(3)' });
-    return () => {
-      if (timerRef.current) window.clearInterval(timerRef.current);
+    const reveal = () => {
+      items.forEach((el) => {
+        el.style.opacity = '1';
+        el.style.transform = 'none';
+      });
     };
+    try {
+      animate(items, { opacity: [0, 1], translateY: [18, 0], delay: stagger(90), duration: 500, ease: 'out(3)' });
+    } catch {
+      reveal();
+    }
+    /* safety net: if the animation library silently fails, reveal anyway */
+    const safety = window.setTimeout(reveal, 1200);
+    return () => window.clearTimeout(safety);
   }, [section]);
 
   useEffect(() => () => { if (timerRef.current) window.clearInterval(timerRef.current); }, []);

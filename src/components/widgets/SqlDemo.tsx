@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Pause, Play, RotateCcw, SkipBack, SkipForward } from 'lucide-react';
 import { highlight } from '../../lib/highlight';
 import type { SqlSection, SqlStep } from '../../lib/types';
 
@@ -175,12 +176,26 @@ export default function SqlDemo({ section }: Props) {
       </div>
 
       <div className="toolbar" role="group" aria-label="Query playback controls">
-        <button className="nm-btn" onClick={() => { setIdx(0); setPlaying(false); }} aria-label="Reset query demo">Reset</button>
-        <button className="nm-btn" onClick={() => { setPlaying(false); setIdx((v) => Math.max(0, v - 1)); }} disabled={idx === 0} aria-label="Previous step">Prev</button>
+        <button className="nm-btn" onClick={() => { setIdx(0); setPlaying(false); }} aria-label="Reset query demo">
+          <RotateCcw size={14} strokeWidth={2.2} aria-hidden={true} />
+          Reset
+        </button>
+        <button className="nm-btn" onClick={() => { setPlaying(false); setIdx((v) => Math.max(0, v - 1)); }} disabled={idx === 0} aria-label="Previous step">
+          <SkipBack size={14} strokeWidth={2.2} aria-hidden={true} />
+          Prev
+        </button>
         <button className="nm-btn nm-btn-primary" onClick={() => { if (idx >= total - 1) setIdx(0); setPlaying((p) => !p); }} aria-label={playing ? 'Pause' : 'Play'}>
+          {playing ? (
+            <Pause size={14} strokeWidth={2.2} aria-hidden={true} />
+          ) : (
+            <Play size={14} strokeWidth={2.2} aria-hidden={true} />
+          )}
           {playing ? 'Pause' : 'Play'}
         </button>
-        <button className="nm-btn" onClick={() => { setPlaying(false); setIdx((v) => Math.min(total - 1, v + 1)); }} disabled={idx >= total - 1} aria-label="Next step">Next</button>
+        <button className="nm-btn" onClick={() => { setPlaying(false); setIdx((v) => Math.min(total - 1, v + 1)); }} disabled={idx >= total - 1} aria-label="Next step">
+          Next
+          <SkipForward size={14} strokeWidth={2.2} aria-hidden={true} />
+        </button>
         <div className="progress-track nm-inset" style={{ flex: 1, minWidth: 120, marginTop: 0 }} role="progressbar" aria-valuenow={Math.round(progress)} aria-valuemin={0} aria-valuemax={100}>
           <div className="progress-fill" style={{ width: `${progress}%` }} />
         </div>
